@@ -74,15 +74,15 @@
       when: inventory_hostname in groups[server_group]
       block:
         - name: Create api token
-          ansible.builtin.command: "php {{ librenms_root }}/addtoken.php {{ librenms_admin_user }}"
+          ansible.builtin.command: "{{ librenms_root }}/lnms api:token-create {{ librenms_admin_user }}"
+          become_user: "{{ librenms_user }}"
+          become: true
           register: _api_cmd
           changed_when: true
 
         - name: Register server token hash
           ansible.builtin.set_fact:
-            librenms_api_token: "{{ api_out.token_hash }}"
-          vars:
-            api_out: "{{ _api_cmd.stdout }}"
+            librenms_api_token: "{{ _api_cmd.stdout_lines | select('match', '^[0-9]+[|]') | first }}"
 
     - name: Register client token hash
       ansible.builtin.set_fact:

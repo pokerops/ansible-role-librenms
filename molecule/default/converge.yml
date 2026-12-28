@@ -33,55 +33,6 @@
           ansible.builtin.include_role:
             name: pokerops.librenms
 
-        - name: Create token bootstrap script
-          ansible.builtin.copy:
-            dest: "{{ librenms_root }}/addtoken.php"
-            mode: "0755"
-            owner: "{{ librenms_user }}"
-            group: "{{ librenms_group }}"
-            content: |
-              #!/usr/bin/env php
-              <?php
-
-              /*
-              * LibreNMS
-              *
-              *   This file is part of LibreNMS.
-              *
-              * @package    LibreNMS
-              * @subpackage cli
-              * @copyright  (C) 2006 - 2012 Adam Armstrong
-              *
-              */
-
-              use App\Models\ApiToken;
-              use App\Models\User;
-              use LibreNMS\Authentication\LegacyAuth;
-
-              $init_modules = [];
-              if (php_sapi_name() != 'cli') {
-                  $init_modules[] = 'auth';
-              }
-              require __DIR__ . '/includes/init.php';
-
-              if (LegacyAuth::get()->canManageUsers()) {
-                  if (isset($argv[1])) {
-                      if (! LegacyAuth::get()->userExists($argv[1])) {
-                          echo 'User ' . $argv[1] . " does not exist!\n";
-                      } else {
-                          $username = $argv[1];
-                          $userid = LegacyAuth::get()->getUserid($username);
-                          $user = User::find($userid);
-                          $token = ApiToken::generateToken($user);
-                          echo $token;
-                      }
-                  } else {
-                      echo "Add Token Tool\nUsage: ./addtoken.php <username>\n";
-                  }
-              } else {
-                  echo "Auth module does not allow adding tokens!\n";
-              }//end if
-
         - name: Install jq
           ansible.builtin.package:
             name: jq
@@ -91,15 +42,15 @@
       tags: always
       block:
         - name: Create api token
-          ansible.builtin.command: "php {{ librenms_root }}/addtoken.php {{ librenms_admin_user }}"
+          ansible.builtin.command: "{{ librenms_root }}/lnms api:token-create {{ librenms_admin_user }}"
+          become_user: "{{ librenms_user }}"
+          become: true
           register: _api_cmd
           changed_when: false
 
         - name: Register server token hash
           ansible.builtin.set_fact:
-            librenms_api_token: "{{ api_out.token_hash }}"
-          vars:
-            api_out: "{{ _api_cmd.stdout }}"
+            librenms_api_token: "{{ _api_cmd.stdout_lines | select('match', '^[0-9]+[|]') | first }}"
 
         - name: Disable icmp checks
           ansible.builtin.command: "{{ librenms_root }}/lnms config:set icmp_check false"
