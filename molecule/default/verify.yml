@@ -19,6 +19,7 @@
         - name: Create api token
           ansible.builtin.command: "php {{ librenms_root }}/addtoken.php {{ librenms_admin_user }}"
           register: _api_cmd
+          changed_when: true
 
         - name: Register server token hash
           ansible.builtin.set_fact:
@@ -112,6 +113,7 @@
         - name: Run librenms validate
           ansible.builtin.command: "{{ librenms_root }}/validate.php"
           register: _librenms_validate_output
+          changed_when: false
           become_user: "{{ librenms_user }}"
           become: true
 
