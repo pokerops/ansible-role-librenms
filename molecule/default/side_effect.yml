@@ -185,10 +185,10 @@
               vars:
                 _librenms_device_list: "{{ librenms_device_list }}"
                 _registrations: "{{ _librenms_device_list | map(attribute='hostname') | list }}"
-                _registrations_disabled: "{{ _librenms_device_list  | selectattr('state', 'defined' ) | selectattr('state', 'equalto', 'disabled') | list }}"
-                _registrations_disabled_names: "{{ _registrations_disabled  | map(attribute='hostname') | list }}"
+                _registrations_disabled: "{{ _librenms_device_list | selectattr('state', 'defined') | selectattr('state', 'equalto', 'disabled') | list }}"
+                _registrations_disabled_names: "{{ _registrations_disabled | map(attribute='hostname') | list }}"
                 _registered: "{{ _librenms_devices.json.devices | map(attribute='hostname') | list }}"
-                _librenms_disabled_devices: "{{ _librenms_devices.json.devices | selectattr('disabled', 'defined' ) | selectattr('disabled', 'equalto', 1) | list }}"
+                _librenms_disabled_devices: "{{ _librenms_devices.json.devices | selectattr('disabled', 'defined') | selectattr('disabled', 'equalto', 1) | list }}"
                 _librenms_disabled_names: "{{ _librenms_disabled_devices | map(attribute='hostname') | list }}"
                 _unregistered: "{{ _registrations | difference(_registered) | list }}"
                 _unregistered_disabled: "{{ _registrations_disabled_names | difference(_librenms_disabled_names) | list }}"
@@ -197,7 +197,8 @@
               ansible.builtin.assert:
                 that:
                   - unregistered | length == 0
-                  - librenms_disabled_devices  | length > 0
+                  - registrations_disabled_names | length > 0
+                  - unregistered_disabled | length == 0
 
             - name: Print librenms disabled devices
               ansible.builtin.debug:
