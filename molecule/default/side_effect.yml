@@ -146,8 +146,7 @@
         - name: Verify device registrations
           when: inventory_hostname in groups[server_group]
           block:
-
-            - name: set librenms device facts - Disabled
+            - name: Set librenms device facts - Disabled
               ansible.builtin.set_fact:
                 librenms_device_list:
                   - hostname: localhost

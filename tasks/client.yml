@@ -6,7 +6,7 @@
       ansible.builtin.fail:
         msg: "librenms_client_snmp_version must be one of {{ librenms_client_snmp_version_valid }}"
       vars:
-        librenms_client_snmp_version_valid: ['v2c', 'v3']
+        librenms_client_snmp_version_valid: ["v2c", "v3"]
       when: librenms_client_snmp_version not in librenms_client_snmp_version_valid
 
     - name: Install snmpd deb packages
