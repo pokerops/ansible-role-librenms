@@ -76,7 +76,7 @@
   ansible.builtin.include_role:
     name: geerlingguy.php-versions
   vars:
-    php_version: "{{ _librenms_php_version }}"
+    php_version: "{{ _librenms_php_version | string }}"
 
 - name: Install php
   ansible.builtin.include_role:

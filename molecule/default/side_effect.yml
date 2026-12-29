@@ -6,6 +6,7 @@
     - name: Take librenms backup
       ansible.builtin.command: /usr/local/bin/librenms-backup
       register: _backup_script
+      changed_when: true
       until: _backup_script is not failed
       retries: 5
       delay: 5
@@ -20,12 +21,14 @@
       ansible.builtin.command: |
         mysql -u {{ librenms_db_user }} -p{{ librenms_db_pass }}
         -e "drop database {{ librenms_db_name }};"
+      changed_when: true
 
     - name: Confirm database does not exist
       ansible.builtin.command: |
         mysql -u {{ librenms_db_user }} -p{{ librenms_db_pass }} \
         -e "show databases;"
       register: _database_output
+      changed_when: false
 
     - name: Debug librenms database output
       ansible.builtin.debug:
@@ -36,6 +39,7 @@
       become_user: "{{ librenms_user }}"
       become: true
       failed_when: false
+      changed_when: false
       register: _librenms_healthcheck_result
 
     - name: Debug librenms healthcheck result
@@ -44,6 +48,7 @@
 
     - name: Perform librenms restore
       ansible.builtin.command: /usr/local/bin/librenms-restore
+      changed_when: true
 
 - name: Client side effect
   hosts: all
@@ -69,14 +74,15 @@
       when: inventory_hostname in groups[server_group]
       block:
         - name: Create api token
-          ansible.builtin.command: "php {{ librenms_root }}/addtoken.php {{ librenms_admin_user }}"
+          ansible.builtin.command: "{{ librenms_root }}/lnms api:token-create {{ librenms_admin_user }}"
+          become_user: "{{ librenms_user }}"
+          become: true
           register: _api_cmd
+          changed_when: true
 
         - name: Register server token hash
           ansible.builtin.set_fact:
-            librenms_api_token: "{{ api_out.token_hash }}"
-          vars:
-            api_out: "{{ _api_cmd.stdout }}"
+            librenms_api_token: "{{ _api_cmd.stdout_lines | select('match', '^[0-9]+[|]') | first }}"
 
     - name: Register client token hash
       ansible.builtin.set_fact:
