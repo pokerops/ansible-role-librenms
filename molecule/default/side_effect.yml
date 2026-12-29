@@ -150,7 +150,7 @@
               ansible.builtin.set_fact:
                 librenms_device_list:
                   - hostname: localhost
-                    display: server
+                    display_template: server
                     state: disabled
 
             - name: Disabled librenms devices
