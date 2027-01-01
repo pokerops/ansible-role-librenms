@@ -14,12 +14,16 @@ jobs:
     strategy:
       matrix:
         server:
-          - ubuntu2204
+          - ubuntu2604
           - ubuntu2404
+          - ubuntu2204
         client:
-          - ubuntu2204
+          - ubuntu2604
           - ubuntu2404
+          - ubuntu2204
+          - debian13
           - debian12
+          - alma10
     steps:
       - name: Run molecule test
         uses: pokerops/ansible-utils@master
